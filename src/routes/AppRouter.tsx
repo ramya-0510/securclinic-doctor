@@ -2,6 +2,7 @@
 // Standalone DOCTOR app — this repo only ever serves the doctor role.
 
 import { Routes, Route, Navigate } from "react-router-dom";
+import { useAuth } from "../auth/useAuth";
 
 // ─── Auth pages ───────────────────────────────────────────────────────────────
 import LoginProduct from "../auth/pages/LoginProduct";
@@ -22,11 +23,18 @@ interface AppRouterProps {
 }
 
 export default function AppRouter({ onLogoutClick }: AppRouterProps) {
+  const { isAuthenticated } = useAuth();
+
   return (
     <Routes>
 
-      {/* Default → go to login */}
-      <Route path="/" element={<Navigate to="/auth/login" replace />} />
+      {/* Bare "/" → dashboard if logged in, login page if not.
+          (No ProtectedRoute yet — direct typing of /dashboard etc. is not
+          guarded. That's intentional for now, to be added later.) */}
+      <Route
+        path="/"
+        element={<Navigate to={isAuthenticated ? "/dashboard" : "/auth/login"} replace />}
+      />
 
       {/* ── Auth ─────────────────────────────────────────────────────────── */}
       <Route path="/auth/login"    element={<LoginProduct />} />
@@ -36,7 +44,6 @@ export default function AppRouter({ onLogoutClick }: AppRouterProps) {
 
       {/* ── Doctor (root-level — this repo IS the doctor app) ───────────── */}
       <Route path="/" element={<DoctorLayout />}>
-        <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard"    element={<DoctorDashboardPage onLogoutClick={onLogoutClick} />} />
         <Route path="appointments" element={<DoctorAppointmentsPage onLogoutClick={onLogoutClick} />} />
         <Route path="consultation" element={<DoctorConsultationPage onLogoutClick={onLogoutClick} />} />
